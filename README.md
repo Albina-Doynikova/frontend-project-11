@@ -37,4 +37,5 @@ cd frontend-project-11
 
 [Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
 ## Ссылка на сайт
-https://frontend-project-11-oyu5qoik9-albina-doynikova.vercel.app
+https://frontend-project-11-sigma-sable-65.vercel.app
+
