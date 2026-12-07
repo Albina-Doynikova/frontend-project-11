@@ -4,6 +4,9 @@ import state from './state.js'
 import view from './view.js'
 import i18next from 'i18next'
 import ru from './locales/ru.js'
+import axios from 'axios'
+import getParsingData from './parser.js'
+
 
 i18next.init({
   lng: 'ru',
@@ -31,19 +34,50 @@ form.addEventListener('submit', (event) => {
   event.preventDefault()
   const url = input.value
 
-  if (state.feeds.includes(url)) {
+  if (state.feeds.some((feed) => feed.url === url)) {
     state.form.error = 'errors.duplicate'
     return
   }
 
   schema.validate({ url })
     .then(() => {
-      state.feeds.push(url)
+      state.form.error = ''
+      state.loadingProcess = { status: 'loading', error: null }
+
+      const proxyUrl = `https://allorigins.hexlet.app/get?disableCache=true&url=${encodeURIComponent(url)}`
+      return axios.get(proxyUrl)
+    })
+    .then((response) => {
+      const parsed = getParsingData(response.data.contents)
+      const feedId = crypto.randomUUID()
+
+      const feed = {
+        id: feedId,
+        url,
+        title: parsed.title,
+        description: parsed.description,
+      }
+
+      const posts = parsed.items.map((post) => ({
+        ...post,
+        id: crypto.randomUUID(),
+        feedId,
+      }))
+
+      state.feeds.unshift(feed)
+      state.posts.unshift(...posts)
+      state.loadingProcess = { status: 'success', error: null }
       state.form.error = ''
       form.reset()
       input.focus()
     })
     .catch((error) => {
-      state.form.error = error.message
+      let errorKey = 'errors.unknown'
+      if (error.isAxiosError) {
+        errorKey = 'errors.network'
+      } else if (error.isParsingError) {
+        errorKey = 'errors.notRSS'
+      }
+      state.loadingProcess = { status: 'failed', error: errorKey }
     })
 })
