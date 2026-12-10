@@ -81,3 +81,35 @@ form.addEventListener('submit', (event) => {
       state.loadingProcess = { status: 'failed', error: errorKey }
     })
 })
+
+const fetchNewPosts = (state) => {
+  const promises = state.feeds.map((feed) => {
+    const proxyUrl = `https://allorigins.hexlet.app/get?disableCache=true&url=${encodeURIComponent(feed.url)}`
+
+    return axios.get(proxyUrl).then((response) => {
+      const parsed = getParsingData(response.data.contents)
+
+      const oldTitles = new Set(
+        state.posts
+          .filter((post) => post.feedId === feed.id)
+          .map((post) => post.title)
+      )
+
+      parsed.items.forEach((item) => {
+        if (!oldTitles.has(item.title)) {
+          state.posts.unshift({
+            ...item,
+            id: crypto.randomUUID(),
+            feedId: feed.id,
+          })
+        }
+      })
+    }).catch(() => {})
+  })
+
+  Promise.all(promises).finally(() => {
+    setTimeout(() => fetchNewPosts(state), 5000)
+  })
+}
+
+fetchNewPosts(state)
