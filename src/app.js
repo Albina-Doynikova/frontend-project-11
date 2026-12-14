@@ -7,6 +7,12 @@ import ru from './locales/ru.js'
 import axios from 'axios'
 import getParsingData from './parser.js'
 
+let nextId = 1
+const getUniqueId = () => {
+  const id = nextId
+  nextId += 1
+  return id
+}
 
 i18next.init({
   lng: 'ru',
@@ -49,7 +55,7 @@ form.addEventListener('submit', (event) => {
     })
     .then((response) => {
       const parsed = getParsingData(response.data.contents)
-      const feedId = crypto.randomUUID()
+      const feedId = getUniqueId()
 
       const feed = {
         id: feedId,
@@ -60,7 +66,7 @@ form.addEventListener('submit', (event) => {
 
       const posts = parsed.items.map((post) => ({
         ...post,
-        id: crypto.randomUUID(),
+        id: getUniqueId(),
         feedId,
       }))
 
@@ -99,7 +105,7 @@ const fetchNewPosts = (state) => {
         if (!oldTitles.has(item.title)) {
           state.posts.unshift({
             ...item,
-            id: crypto.randomUUID(),
+            id: getUniqueId(),
             feedId: feed.id,
           })
         }
@@ -113,3 +119,27 @@ const fetchNewPosts = (state) => {
 }
 
 fetchNewPosts(state)
+
+elements.modalLink.textContent = i18next.t('readFull')
+elements.modalClose.textContent = i18next.t('close')
+
+elements.postsContainer.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-id]')
+  if (!button) return
+
+  const postId = button.dataset.id
+  const post = state.posts.find((p) => String(p.id) === postId)
+  if (!post) return
+
+  state.watchedPosts.add(post.id)
+
+  elements.modalTitle.textContent = post.title
+  elements.modalDescription.textContent = post.description || ''
+  elements.modalLink.href = post.link
+
+  elements.dialog.showModal()
+})
+
+elements.modalClose.addEventListener('click', () => {
+  elements.dialog.close()
+})

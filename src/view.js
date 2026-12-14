@@ -4,7 +4,7 @@ import i18next from 'i18next'
 const view = (state, elements) => {
   const render = () => {
     const snap = snapshot(state)
-    const { input, feedback } = elements
+    const { input, feedback, feedsContainer, postsContainer } = elements
 
     if (snap.form.error) {
       input.classList.add('is-invalid')
@@ -21,8 +21,7 @@ const view = (state, elements) => {
     } else if (snap.loadingProcess.status === 'failed') {
       feedback.textContent = i18next.t(snap.loadingProcess.error)
     }
-  
-    const feedsContainer = document.querySelector('.feeds')
+
     feedsContainer.innerHTML = `
       <h2>${i18next.t('feeds')}</h2>
       <ul>
@@ -33,17 +32,23 @@ const view = (state, elements) => {
           </li>
         `).join('')}
       </ul>
-      `
-    
-    const postsContainer = document.querySelector('.posts')
+    `
+
     postsContainer.innerHTML = `
       <h2>${i18next.t('posts')}</h2>
       <ul>
-        ${snap.posts.map((post) => `
-          <li>
-            <a href="${post.link}" target="_blank">${post.title}</a>
-          </li>
-        `).join('')}
+        ${snap.posts.map((post) => {
+          const isSeen = snap.watchedPosts.has(post.id)
+          return `
+            <li data-seen="${isSeen}">
+              <a href="${post.link}" target="_blank"
+                 class="${isSeen ? '' : 'fw-bold'}">${post.title}</a>
+              <button type="button" data-id="${post.id}">
+                ${i18next.t('preview')}
+              </button>
+            </li>
+          `
+        }).join('')}
       </ul>
     `
   }

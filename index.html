@@ -1,22 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RSS Aggregator</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
-  <body>
-    <div id="app"></div>
-    <form>
-      <label for="rss">Ссылка RSS</label>
-      <input type="text" id="rss" name="rss" placeholder="RSS-ссылка" class="border p-2" />
-      <button type="submit" class="bg-blue-500 text-white p-2">Добавить</button>
-      <div class="feedback"></div>
-    </form>
-     <div class="feeds mt-4"></div>
-    <div class="posts mt-4"></div>
+  <body class="bg-gray-100 p-4">
+    <div class="max-w-2xl mx-auto">
+      <h1 class="text-2xl font-bold mb-4">RSS Агрегатор</h1>
+      <form class="flex gap-2 mb-6">
+        <label for="rss" class="sr-only">Ссылка RSS</label>
+        <input
+          type="text"
+          id="rss"
+          name="rss"
+          placeholder="https://example.com/rss"
+          class="flex-1 border p-2 rounded"
+        />
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">
+          Добавить
+        </button>
+      </form>
+      <div class="feedback text-red-500 mb-4"></div>
+      <div class="feeds mb-6"></div>
+      <div class="posts"></div>
+    </div>
+
+    <dialog>
+      <div data-test="modal-body">
+        <h3 class="modal-title"></h3>
+        <p class="modal-description"></p>
+        <a class="modal-link" href="#" target="_blank" rel="noopener">Читать полностью</a>
+      </div>
+      <button type="button" class="modal-close">Закрыть</button>
+    </dialog>
     <script type="module" src="/src/app.js"></script>
   </body>
 </html>

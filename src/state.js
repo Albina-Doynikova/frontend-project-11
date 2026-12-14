@@ -5,6 +5,8 @@ const state = proxy({
     feeds: [],
     posts: [],
     loadingProcess: { status: 'idle', error: null },
+    watchedPosts: new Set(),
+    modal: { postId: null },
 })
 
 export default state
