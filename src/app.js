@@ -40,6 +40,11 @@ form.addEventListener('submit', (event) => {
   event.preventDefault()
   const url = input.value
 
+   if (url.trim() === '') {
+    state.form.error = 'errors.required'
+    return
+  }
+
   if (state.feeds.some((feed) => feed.url === url)) {
     state.form.error = 'errors.duplicate'
     return
