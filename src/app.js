@@ -21,17 +21,18 @@ i18next.init({
 
 yup.setLocale({
   mixed: {
-    required: () => i18next.t('errors.required'),
+    required: () => 'errors.required',
+    notOneOf: () => 'errors.duplicate',
   },
   string: {
-    url: () => i18next.t('errors.url'),
+    url: () => 'errors.url',
   },
 })
 
 const { form, input } = elements
 
 const schema = yup.object({
-    url: yup.string().required().url(),
+    url: yup.string().trim().required().url().notOneOf(state.feeds.map((feed) => feed.url)),
 })
 
 view(state, elements)
@@ -83,12 +84,15 @@ form.addEventListener('submit', (event) => {
       input.focus()
     })
     .catch((error) => {
-      let errorKey = 'errors.unknown'
-      if (error.isAxiosError) {
-        errorKey = 'errors.network'
-      } else if (error.isParsingError) {
-        errorKey = 'errors.notRSS'
+      if (error.name === 'ValidationError') {
+        state.form.error = error.message
+        return
       }
+
+      let errorKey = 'errors.unknown'
+      if (error.isAxiosError) errorKey = 'errors.network' 
+      if (error.isParsingError) errorKey = 'errors.notRSS'
+
       state.loadingProcess = { status: 'failed', error: errorKey }
     })
 })
